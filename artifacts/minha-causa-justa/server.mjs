@@ -93,6 +93,23 @@ const PRIVATE_PREFIXES = [
   "/sign-up",
 ];
 
+const BLOG_CATEGORIES = new Map([
+  ["ansiedade-e-estresse", "Ansiedade e Estresse"],
+  ["depressao-e-transtornos-de-humor", "Depressão e Transtornos de Humor"],
+  ["relacionamentos-e-casais", "Relacionamentos e Casais"],
+  ["familia-e-parentalidade", "Família e Parentalidade"],
+  ["infancia-e-adolescencia", "Infância e Adolescência"],
+  ["luto-envelhecimento-e-cuidados-paliativos", "Luto, Envelhecimento e Cuidados Paliativos"],
+  ["autoconhecimento-e-desenvolvimento-pessoal", "Autoconhecimento e Desenvolvimento Pessoal"],
+  ["traumas-e-violencia", "Traumas e Violência"],
+  ["dependencias-e-compulsoes", "Dependências e Compulsões"],
+  ["transtornos-alimentares", "Transtornos Alimentares"],
+  ["sexualidade-e-identidade-de-genero", "Sexualidade e Identidade de Gênero"],
+  ["saude-mental-e-transtornos-psiquiatricos", "Saúde Mental e Transtornos Psiquiátricos"],
+  ["avaliacoes-e-pericias-psicologicas", "Avaliações e Perícias Psicológicas"],
+  ["carreira-e-vida-profissional", "Carreira e Vida Profissional"],
+]);
+
 let indexTemplate;
 let postsCache = { expiresAt: 0, value: null, pending: null };
 
@@ -182,6 +199,7 @@ function headMarkup({
   type = "website",
   robots = "index, follow",
   jsonLd = [],
+  blogJsonLd = false,
 }) {
   const tags = [
     `<title>${escapeHtml(title)}</title>`,
@@ -197,10 +215,11 @@ function headMarkup({
     `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
     `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
     `<meta name="twitter:image" content="${escapeHtml(image)}" />`,
-    ...jsonLd.map(
-      (data) =>
-        `<script type="application/ld+json">${safeJson(data)}</script>`,
-    ),
+    ...(jsonLd.length
+      ? [
+          `<script type="application/ld+json"${blogJsonLd ? ' data-blog-jsonld=""' : ""}>${safeJson(jsonLd)}</script>`,
+        ]
+      : []),
   ];
   return tags.join("\n    ");
 }
@@ -327,7 +346,10 @@ function postSnapshot(post) {
 
 function blogSnapshot(posts, url) {
   const category = url.searchParams.get("categoria");
-  const page = Math.max(1, Number.parseInt(url.searchParams.get("pagina") || "1", 10) || 1);
+  const requestedPage = Math.max(
+    1,
+    Number.parseInt(url.searchParams.get("pagina") || "1", 10) || 1,
+  );
   const filtered = category
     ? posts.filter(
         (post) =>
@@ -339,6 +361,8 @@ function blogSnapshot(posts, url) {
             .replace(/^-|-$/g, "") === category,
       )
     : posts;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / 6));
+  const page = Math.min(requestedPage, totalPages);
   const visible = filtered.slice((page - 1) * 6, page * 6);
   const cards = visible
     .map(
@@ -346,21 +370,16 @@ function blogSnapshot(posts, url) {
         `<article><p>${escapeHtml(post.category)}</p><h2><a href="/blog/${encodeURIComponent(post.slug)}">${escapeHtml(post.title)}</a></h2><p>${escapeHtml(post.excerpt)}</p></article>`,
     )
     .join("");
-  return layout(
-    `<header><h1>Blog</h1><p>Conteúdos sobre saúde mental e bem-estar, escritos de forma simples e acolhedora.</p></header>${cards || "<p>Nenhum post encontrado nesta categoria por enquanto.</p>"}`,
-  );
+  return {
+    html: layout(
+      `<header><h1>Blog</h1><p>Conteúdos sobre saúde mental e bem-estar, escritos de forma simples e acolhedora.</p></header>${cards || "<p>Nenhum post encontrado nesta categoria por enquanto.</p>"}`,
+    ),
+    page,
+  };
 }
 
-function categoryNameFromSlug(posts, slug) {
-  return posts.find(
-    (post) =>
-      post.category
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "") === slug,
-  )?.category;
+function categoryNameFromSlug(slug) {
+  return BLOG_CATEGORIES.get(slug);
 }
 
 function noindexShell() {
@@ -515,7 +534,7 @@ async function handle(request, response) {
     if (pathname === "/blog") {
       const categorySlug = url.searchParams.get("categoria");
       const categoryName = categorySlug
-        ? categoryNameFromSlug(posts, categorySlug)
+        ? categoryNameFromSlug(categorySlug)
         : undefined;
       if (categorySlug && !categoryName) {
         sendHtml(
@@ -536,9 +555,14 @@ async function handle(request, response) {
       const description = categoryName
         ? `Artigos sobre ${categoryName.toLowerCase()} e saúde mental, escritos em linguagem simples e acolhedora.`
         : "Conteúdos sobre psicologia, saúde mental, relacionamentos e bem-estar em linguagem simples e acolhedora.";
-      const canonical = categorySlug
-        ? `${PUBLIC_ORIGIN}/blog?categoria=${encodeURIComponent(categorySlug)}`
-        : `${PUBLIC_ORIGIN}/blog`;
+      const rendered = blogSnapshot(posts, url);
+      const canonicalParams = new URLSearchParams();
+      if (categorySlug) canonicalParams.set("categoria", categorySlug);
+      if (rendered.page > 1) {
+        canonicalParams.set("pagina", String(rendered.page));
+      }
+      const canonicalQuery = canonicalParams.toString();
+      const canonical = `${PUBLIC_ORIGIN}/blog${canonicalQuery ? `?${canonicalQuery}` : ""}`;
       sendHtml(
         response,
         200,
@@ -548,7 +572,7 @@ async function handle(request, response) {
             description,
             canonical,
           }),
-          blogSnapshot(posts, url),
+          rendered.html,
         ),
       );
       return;
@@ -590,6 +614,7 @@ async function handle(request, response) {
           image,
           type: "article",
           jsonLd: postJsonLd(post, canonical),
+          blogJsonLd: true,
         }),
         postSnapshot(post),
       ),
