@@ -18,13 +18,25 @@ localPort = 21546
 run = "pnpm --filter @workspace/minha-causa-justa run dev"
 
 [services.production]
-build = [ "pnpm", "--filter", "@workspace/minha-causa-justa", "run", "build" ]
-publicDir = "artifacts/minha-causa-justa/dist/public"
-serve = "static"
 
-[[services.production.rewrites]]
-from = "/*"
-to = "/index.html"
+[services.production.build]
+args = [ "pnpm", "--filter", "@workspace/minha-causa-justa", "run", "build" ]
+
+[services.production.build.env]
+NODE_ENV = "production"
+BASE_PATH = "/"
+PORT = "21546"
+
+[services.production.run]
+args = [ "node", "artifacts/minha-causa-justa/server.mjs" ]
+
+[services.production.run.env]
+PORT = "21546"
+NODE_ENV = "production"
+BASE_PATH = "/"
+
+[services.production.health.startup]
+path = "/healthz"
 
 [services.env]
 PORT = "21546"

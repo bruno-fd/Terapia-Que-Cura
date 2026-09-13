@@ -251,6 +251,9 @@ importers:
       react-quill-new:
         specifier: ^3.8.3
         version: 3.8.3(quill-delta@5.1.0)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      sanitize-html:
+        specifier: ^2.17.5
+        version: 2.17.5
     devDependencies:
       '@hookform/resolvers':
         specifier: ^3.10.0
