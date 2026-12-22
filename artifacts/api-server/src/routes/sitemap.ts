@@ -1,6 +1,7 @@
 import { Router, type IRouter } from "express";
 import { desc, eq } from "drizzle-orm";
 import { db, blogPostsTable } from "@workspace/db";
+import { MACRO_NOMES } from "../lib/categorias";
 
 // Domínio canônico do site em produção. O sitemap precisa de URLs absolutas
 // e o Google só aceita URLs do mesmo domínio verificado no Search Console.
@@ -10,12 +11,20 @@ const CANONICAL_ORIGIN = "https://terapiaquecura.com.br";
 const STATIC_PATHS = [
   "/",
   "/psicologos",
-  "/cadastro",
   "/blog",
   "/quem-somos",
   "/termos-de-uso",
   "/politica-de-privacidade",
 ];
+
+function slugifyCategoria(nome: string): string {
+  return nome
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
 
 function xmlEscape(s: string): string {
   return s
@@ -44,6 +53,10 @@ router.get("/sitemap.xml", async (_req, res): Promise<void> => {
   const urls: string[] = [];
   for (const path of STATIC_PATHS) {
     urls.push(`  <url><loc>${xmlEscape(`${CANONICAL_ORIGIN}${path}`)}</loc></url>`);
+  }
+  for (const categoria of MACRO_NOMES) {
+    const url = `${CANONICAL_ORIGIN}/blog?categoria=${slugifyCategoria(categoria)}`;
+    urls.push(`  <url><loc>${xmlEscape(url)}</loc></url>`);
   }
   for (const p of posts) {
     const lastmod = (p.publishedAt ?? p.createdAt).toISOString().slice(0, 10);

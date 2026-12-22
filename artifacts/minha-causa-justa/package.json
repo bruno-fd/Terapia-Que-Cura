@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite --config vite.config.ts --host 0.0.0.0",
     "build": "vite build --config vite.config.ts",
-    "serve": "vite preview --config vite.config.ts --host 0.0.0.0",
+    "start": "node server.mjs",
+    "serve": "node server.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
@@ -78,6 +79,7 @@
   "dependencies": {
     "@clerk/react": "^6.11.1",
     "@clerk/themes": "^2.4.57",
-    "react-quill-new": "^3.8.3"
+    "react-quill-new": "^3.8.3",
+    "sanitize-html": "^2.17.5"
   }
 }

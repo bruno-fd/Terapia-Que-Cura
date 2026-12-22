@@ -1,0 +1,95 @@
+Copie e cole este prompt no outro projeto. Ele pede o mesmo objetivo, mas orienta o agente a adaptar a solução à estrutura daquele site:
+
+```text
+Quero investigar e corrigir possíveis problemas de indexação deste site no Google.
+
+Faça o diagnóstico no domínio oficial publicado, não apenas no link de desenvolvimento. Descubra o domínio correto pela configuração de publicação do projeto. Não presuma que ausência de tráfego ou ausência de resultados na busca “site:” comprova falta de indexação.
+
+Estou autorizando a implementação das correções necessárias. Não fique apenas no diagnóstico.
+
+1. DIAGNÓSTICO
+
+Verifique:
+- robots.txt e possíveis bloqueios de rastreamento.
+- Sitemap: validade, URLs, status HTTP e correspondência com páginas públicas reais.
+- Meta robots e header X-Robots-Tag.
+- Redirecionamentos, canonicals e páginas inexistentes que retornam 200 (soft 404).
+- HTML inicial da home, listagens, categorias e páginas individuais.
+- Se título, descrição, H1, conteúdo principal e dados estruturados estão presentes sem executar JavaScript.
+- Se existem descrições genéricas como “built on Replit”.
+- Como o frontend, a API e a publicação estão configurados.
+
+2. CORREÇÃO ESTRUTURAL
+
+Se o site entregar apenas uma SPA vazia e depender de JavaScript para mostrar o conteúdo público, implemente uma solução adequada de renderização no servidor ou pré-renderização.
+
+Escolha a abordagem pela arquitetura existente. Não migre todo o framework nem reescreva a aplicação sem necessidade.
+
+Se o conteúdo for criado ou atualizado automaticamente no banco de dados, ele deve ficar disponível no HTML rastreável sem exigir republicação a cada novo conteúdo.
+
+Requisitos:
+- Entregar conteúdo público real no HTML inicial.
+- Usar o mesmo conteúdo e as mesmas fontes de dados exibidos aos visitantes.
+- Não criar textos resumidos ou diferentes apenas para os robôs.
+- Não diferenciar conteúdo pelo User-Agent.
+- Preservar o visual, a navegação, autenticação e funcionalidades existentes.
+- Evitar conteúdo duplicado e conflitos de metadados após o React carregar.
+- Não expor dados privados, rascunhos, segredos ou informações administrativas.
+- Sanitizar HTML e escapar corretamente texto e JSON-LD.
+- Não usar headers de host fornecidos pelo visitante para escolher a origem de requisições internas.
+- Tratar falhas temporárias explicitamente, sem transformar erro de API em página vazia com status 200.
+- Se usar cache, garantir atualização e remoção de conteúdos em prazo curto e definido.
+
+3. SEO POR PÁGINA
+
+Nas páginas públicas indexáveis, entregar:
+- Title específico.
+- Meta description adequada.
+- Canonical absoluto correto.
+- H1 e conteúdo principal.
+- Links internos rastreáveis.
+- Open Graph e Twitter Cards.
+- Idioma correto no HTML.
+- JSON-LD apropriado ao conteúdo, sem inventar autores, datas, avaliações ou informações.
+
+Incluir home, listagens, categorias, artigos/produtos/serviços e páginas institucionais existentes. O conteúdo das páginas institucionais deve ser o conteúdo verdadeiro e completo, não um texto genérico substituto.
+
+URLs inexistentes devem retornar 404 real. Rotas privadas e administrativas não devem ser indexáveis.
+
+4. SITEMAP
+
+Corrija o sitemap para:
+- Incluir todas as páginas públicas indexáveis relevantes, inclusive conteúdos estáticos e conteúdos publicados do banco.
+- Excluir rascunhos, páginas privadas, redirecionamentos e URLs inexistentes.
+- Evitar URLs duplicadas.
+- Usar lastmod apenas quando houver uma data verdadeira que represente alteração do conteúdo.
+- Atualizar automaticamente quando novos conteúdos forem publicados.
+
+Mantenha a referência correta ao sitemap no robots.txt.
+
+5. PUBLICAÇÃO E TESTES
+
+Se necessário, adapte a configuração de publicação para executar a solução dinâmica, usando o mecanismo validado de configuração do Replit.
+
+Verifique:
+- Build de produção e checagem de tipos.
+- HTML bruto servido pela versão de produção executada localmente.
+- Home, listagem, categoria e página individual.
+- Conteúdo estático e conteúdo vindo do banco.
+- Página inexistente retornando 404.
+- Comportamento quando a API está indisponível.
+- Arquivos estáticos e tipos MIME, inclusive robots.txt.
+- Navegação e visual após carregar o JavaScript.
+- Ausência de regressões nas rotas privadas.
+
+Não considere suficiente testar somente o servidor de desenvolvimento se a produção usar outro servidor.
+
+Ao terminar:
+- Resuma o diagnóstico e as mudanças realizadas.
+- Informe exatamente o que foi testado e o que ainda depende da publicação.
+- Indique a ação de publicar, sem publicar por conta própria.
+- Forneça o endereço correto do sitemap e as instruções para enviá-lo no Google Search Console.
+- Não prometa indexação ou tráfego: explique que a correção melhora a rastreabilidade, mas o Google decide o que indexar.
+
+Após eu confirmar a publicação, repita as verificações no domínio oficial para confirmar que a correção realmente entrou no ar.
+```
